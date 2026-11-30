@@ -18,6 +18,7 @@ module snake_top (
     output wire VGA_CLK
 );
     wire reset = !KEY[0];
+    wire paused;
     wire [1:0] movement_direction;
     wire [1:0] current_direction;
     wire [7:0] length;
@@ -43,10 +44,12 @@ module snake_top (
         .ps2_clk(PS2_CLK),
         .ps2_dat(PS2_DAT),
         .current_direction(current_direction),
-        .movement_direction(movement_direction)
+        .movement_direction(movement_direction),
+        .paused(paused)
     );
 
     game snake (
+        .paused(paused),
         .clk(CLOCK_50),
         .reset(reset),
         .SW(SW),

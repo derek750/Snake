@@ -3,6 +3,7 @@ module game #(
 ) (
     input wire clk,
     input wire reset,
+    input wire paused,
     input wire [1:0] movement_direction,
     input wire [7:0] read_index,
     output wire [3:0] read_x,
@@ -72,7 +73,7 @@ module game #(
     end
 
     movement_counter #(.CYCLES_PER_MOVE(CYCLES_PER_MOVE)) timer (
-        .clk(clk), .reset(reset), .move_tick(move_tick)
+        .clk(clk), .reset(reset), .paused(paused), .move_tick(move_tick)
     );
 
     food_placement food (

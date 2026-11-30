@@ -1,11 +1,12 @@
-// read W A S D from the PS2 keyboard
+// read W A S D and Space from the PS2 keyboard
 module ps2_keyboard (
     input wire clk,
     input wire reset,
     input wire ps2_clk,
     input wire ps2_dat,
     input wire [1:0] current_direction, // direction of the last actual move
-    output reg [1:0] movement_direction
+    output reg [1:0] movement_direction,
+    output reg paused
 );
     localparam [1:0] D = 2'b00, A = 2'b01, W = 2'b10, S = 2'b11;
 
@@ -20,6 +21,7 @@ module ps2_keyboard (
     reg start_ok;
     reg break_pending; // F0 means the next key is being released
     reg extended_pending;
+    reg space_down; // ignore typematic repeats until Space is released
     reg [1:0] decoded_direction;
     reg decoded_valid;
 
@@ -53,6 +55,8 @@ module ps2_keyboard (
             break_pending <= 1'b0;
             extended_pending <= 1'b0;
             movement_direction <= D;
+            paused <= 1'b0;
+            space_down <= 1'b0;
         end else begin
             clk_meta <= ps2_clk;
             clk_sync <= clk_meta;
@@ -86,6 +90,15 @@ module ps2_keyboard (
                             else if (data_byte == 8'he0)
                                 extended_pending <= 1'b1;
                             else begin
+                                // Space (set-2 scan code 29) toggles once per press.
+                                if (!extended_pending && data_byte == 8'h29) begin
+                                    if (break_pending)
+                                        space_down <= 1'b0;
+                                    else if (!space_down) begin
+                                        paused <= !paused;
+                                        space_down <= 1'b1;
+                                    end
+                                end
                                 // ignore releases, other keys, and a turn back into the body
                                 if (!break_pending && !extended_pending && decoded_valid &&
                                     (decoded_direction != (current_direction ^ 2'b01)))
