@@ -90,7 +90,7 @@ module ps2_keyboard (
                             else if (data_byte == 8'he0)
                                 extended_pending <= 1'b1;
                             else begin
-                                // Space (set-2 scan code 29) toggles once per press.
+                                // space (set-2 scan code 29) toggles once per press.
                                 if (!extended_pending && data_byte == 8'h29) begin
                                     if (break_pending)
                                         space_down <= 1'b0;
@@ -101,6 +101,7 @@ module ps2_keyboard (
                                 end
                                 // ignore releases, other keys, and a turn back into the body
                                 if (!break_pending && !extended_pending && decoded_valid &&
+                                // turn back
                                     (decoded_direction != (current_direction ^ 2'b01)))
                                     movement_direction <= decoded_direction;
                                 break_pending <= 1'b0;

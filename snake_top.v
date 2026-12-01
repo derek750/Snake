@@ -94,7 +94,7 @@ module snake_top (
     );
 
     vga_adapter VGA (
-        .resetn(KEY[0]),
+        .resetn(KEY[1]), // separate active-low VGA reset
         .clock(CLOCK_50),
         .color(vga_color),
         .x(vga_x),
